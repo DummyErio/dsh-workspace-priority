@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Workspace ordering",
+    "description": "Orders Workspace groups by their latest conversation and adds one cross-Workspace “Active sessions” group at the top of the sidebar: running, waiting-on-you and finished-unread Sessions always stay in it, and every Session that actually ran within the window (60 minutes by default) joins them — opening or reading does not count. It lives under Settings → Workspace ordering, and also under Settings → Plugins → Workspace ordering; ordering and the group can be switched off independently and the window set to 5–1440 minutes, with changes applying immediately. Ordering only changes the sidebar projection and never writes the durable Workspace order. The group appears in Workspace grouping only, each Session also stays in its own Workspace group, archived Sessions and a group without members are left out, while the currently open Session is included. Rows inside it follow the sidebar's own Order by. Membership takes the later of an observed run and the last user prompt; a click moves neither. Use it alone, not beside another plugin that takes over the sidebar Workspace list."
+  }
+}

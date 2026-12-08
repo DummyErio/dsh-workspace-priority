@@ -1,0 +1,6 @@
+# dsh-workspace-priority bundle patch: the profile's bundle selection loads
+# this layer, which mounts the one dual-face plugin row. The host half is a
+# no-op; the browser half wraps the sidebar's WorkspaceBrowser registration.
+- insert:
+    - id: workspace-priority
+      name: dsh-workspace-priority
