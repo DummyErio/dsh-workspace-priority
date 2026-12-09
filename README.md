@@ -1,5 +1,7 @@
 # dsh-workspace-priority
 
+> **非官方插件**：与 DeepSeek 官方无关。Unofficial plugin; not affiliated with DeepSeek.
+
 DeepSeek Harness 侧栏插件：**工作区分组按最近活动排序**，外加一个跨工作区的 **「活动会话」虚拟分组**。
 
 | 事实 | 值 |
@@ -52,7 +54,7 @@ DeepSeek Harness 侧栏插件：**工作区分组按最近活动排序**，外�
 
 ### 组内顺序
 
-**成员判定**是状态优先、时间窗兜底；**组内行顺序**跟侧栏「排序方式」走（默认最近更新）。正在跑 / 等处理 / 完成未读的行由宿主的 `requiredWatermark` 保证始终展开可见，位置仍按时间。
+**成员判定**是状态优先、时间窗兜底；**组内行顺序**跟侧栏「排序方式」走（默认最近更新）。正在跑 / 等处理 / 完成未读的行由宿主自身的行水位机制保证始终展开可见，位置仍按时间。
 
 ### 它是原生渲染的
 
@@ -62,10 +64,10 @@ DeepSeek Harness 侧栏插件：**工作区分组按最近活动排序**，外�
 
 | 特征 | 做法 |
 |---|---|
-| 图钉图标（折叠描边 / 展开实心） | CSS `mask-image` + `currentColor`，同一段 path，跟随主题与选中色 |
-| 标题加粗（600） | 压到原生行里承载标题的那一格 |
-| 没有「新建会话」按钮 | 对虚拟 id 的 `useWorkspaceAccess` 返回 `false`，顺带没有拖拽手柄 |
-| 没有重命名 / 删除 / 右键菜单 | 虚拟分组没有目录，相关宿主动作拦成 no-op |
+| 图钉图标（折叠描边 / 展开实心） | 同一段 path 的两种填充，跟随主题与选中色 |
+| 标题加粗（600） | 按分区标题的字重渲染 |
+| 没有「新建会话」按钮 | 虚拟分组不接受新建会话，也没有拖拽手柄 |
+| 没有重命名 / 删除 / 右键菜单 | 虚拟分组没有目录，相关动作不提供 |
 
 ## 设置
 
@@ -84,9 +86,9 @@ DeepSeek Harness 侧栏插件：**工作区分组按最近活动排序**，外�
 
 ```
 dsh.workspace-priority.settings.v1      ← 当前
-dsh.workspace-highlight.settings.v1     ← 0.3
-dsh.workspace-autosort.settings.v1      ← 0.2
-dsh.workbench-sidebar.settings.v1       ← 0.1
+dsh.workspace-highlight.settings.v1     ← 早期版本
+dsh.workspace-autosort.settings.v1      ← 早期版本
+dsh.workbench-sidebar.settings.v1       ← 早期版本
 ```
 
 读取按上表顺序回落，改名不丢配置。
@@ -100,81 +102,42 @@ dsh.workbench-sidebar.settings.v1       ← 0.1
 - **滑出时间窗就是整行移出**，没有原生淡出：这一行不属于任何工作区，宿主的行动画拿不到它的坐标。会话本身不消失，它还在所属工作区分组里。
 - **成员为 0 时整个分组隐藏**（不留空标题）。
 - 已归档会话不进「活动会话」，归档行点开只会提示不可打开。
-- 在「活动会话」里拖动会话行、钉会话都不会改写持久排序、也不会把全局「排序方式」切成手动：这些写入口按虚拟 id 过滤。唯一的例外是展开状态——`retainAccountKeys` 必须保留虚拟 id，否则自动展开会陷入「写入 → 被裁剪 → 再写入」的循环；代价是 `dsh.workspace.view.v5` 里多一个 `groupExpansion.__dsh_working_set__` 布尔值。
-- 图钉、加粗、「+」的抑制都依赖宿主行结构（`data-row-key`、`span.folder`、`aria-expanded`、`useWorkspaceAccess`）。宿主改结构时这些效果会静默失效，行本身照常可用。
-- 与其它接管 `sidebar.workspaces` 的侧栏插件（`dsh-sidebar-view`、`dsh-session-view`、`dsh-ws-recency`、`dsh-workspace-auto-sort` 等）叠加会形成包裹链，行为不可预期；同时只用一个。
+- 在「活动会话」里拖动会话行、钉会话都不会改写持久排序、也不会把全局「排序方式」切成手动。
+- 图钉、加粗、「+」的抑制都依赖宿主行结构。宿主改结构时这些效果会静默失效，行本身照常可用。
+- 与其它接管侧栏工作区列表的插件**不要同时安装**：同一个槽位只能有一个占位者，叠加会形成包裹链，行为不可预期。
 
 ## 安装
 
-尚未发布到 npm。三种装法：
-
 ```sh
-# 1) 本地目录（开发/自用）
+# 1) git 仓库（现在就能装）
+dsh plugin --profile web add github:DummyErio/dsh-workspace-priority
+# 按标签装某个版本
+dsh plugin --profile web add github:DummyErio/dsh-workspace-priority#v0.4.0
+
+# 2) npm（发布后可用）
+dsh plugin --profile web add dsh-workspace-priority
+
+# 3) 本地目录（开发/自用）
 dsh plugin --profile web add /absolute/path/to/dsh-workspace-priority
 # 或 Plugins 页 → Add plugin → 选这个目录
 
-# 2) git 仓库
-dsh plugin --profile web add github:DummyErio/dsh-workspace-priority
-
-# 3) 打完包再装
+# 4) 打完包再装
 npm pack && dsh plugin --profile web add ./dsh-workspace-priority-0.4.0.tgz
 ```
 
 装完**刷新页面**即可：Host 半边是空实现，不需要重启。桌面端把 `web` 换成 `desktop`。
 
-## 工作原理
+## 实现概要
 
-`sidebar.workspaces` 是 `kind: 'single'` 槽位，被官方 `@deepseek-ai/dsh-client-ui-workspace` 占据。插件**不替换**它，而是把该注册的 `component` 包一层，投影它读到的快照：
+`sidebar.workspaces` 是单占位槽位，被官方的工作区浏览器插件占据。本插件**不替换**它，而是把该注册的组件包一层，投影它读到的快照：
 
-```js
-const entry = ctx.slots.entries('sidebar.workspaces').find(isWorkspaceBrowser)
-const Original = entry.component
-entry.component = function Wrapper(props) {
-  const tree = Original({ ...props, useWorkspaces: projectedHook, ...guards })
-  return React.createElement('div', { style: { display: 'contents' } }, tree)
-}
-```
+1. **排序**：重排 `items`，让分组顺序跟组内最新活动走；
+2. **「活动会话」**：在最前面插入一个合成的 Workspace 实体，`sessionIds` 就是成员列表；
+3. **守卫**：对合成 id 的宿主动作（重命名 / 删除 / 写入排序 / 新建会话）一律拦成 no-op。
 
-投影只做两件事：
+因此一切渲染仍由宿主组件完成，插件只贡献投影与守卫。
 
-```js
-// 1) 排序：重排 items
-const ordered = sortWorkspaceItems(items, sessions.byId, archivedSet)
-
-// 2) 「活动会话」：在最前面插入一个合成 Workspace 实体
-const active = { workspaceId: WORKING_ID, title: '活动会话 · N', sessionIds: members }
-const projected = [active, ...ordered]
-```
-
-原生 `WorkspaceBrowser` 读 `useWorkspaces(state => state.items)`，因此拿到的分组已经排好序、且多一个虚拟分组；其余渲染全部走宿主组件。
-
-### 守卫
-
-对虚拟 id 的宿主动作（重命名 / 删除 / 在分组里新建会话）拦成 no-op 或回落到默认工作区，不会把不存在的 workspaceId 送给 Host。`insertWorkspaceBefore` 在排序开启时整体不写（避免看不见的持久重排）；排序关闭时，把工作区拖到「活动会话」之上会落在真实工作区的最前面。
-
-store 侧 `setSessionOrder` / `pinSessionOrder` / `syncSessionOrders` 过滤虚拟 id。
-
-### 图钉、加粗、没有「+」
-
-```js
-// 「+」与拖拽手柄都由这个访问函数门控
-useWorkspaceAccess: (workspaceId, action) =>
-  workspaceId === WORKING_ID ? false : props.useWorkspaceAccess(workspaceId, action)
-```
-
-```css
-/* 原生行结构：div[data-row-key="workspace:<id>"][aria-expanded] > span.folder > svg */
-[data-dsh-workspace-priority] [data-row-key="workspace:__dsh_working_set__"] > span:first-of-type > svg{display:none}
-[data-dsh-workspace-priority] [data-row-key="workspace:__dsh_working_set__"] > span:first-of-type::before{
-  content:"";width:16px;height:16px;background-color:currentColor;
-  mask-image:var(--dwbs-pin-closed);mask-position:center;mask-size:16px 16px;
-}
-[data-dsh-workspace-priority] [data-row-key="workspace:__dsh_working_set__"][aria-expanded="true"] > span:first-of-type::before{
-  mask-image:var(--dwbs-pin-open);   /* 展开态：实心图钉 */
-}
-```
-
-折叠/展开两个图钉是同一段 path，分别 `fill:none;stroke` 与 `fill:black`；`aria-expanded` 由宿主行提供，所以手动折叠、搜索展开、首次自动展开都自动跟随。
+依赖的具体内部接口、可复制的代码片段与约束条件见 [docs/INTERNALS.md](docs/INTERNALS.md)——那些是未文档化的内部契约，随时可能变化，**不构成对上游的推荐用法**。
 
 ## 开发与测试
 
@@ -189,24 +152,15 @@ npm pack --dry-run       # 看会发布哪些文件
 覆盖范围：
 
 - `test/logic.test.mjs` —— 排序稳定性与空工作区下沉；成员判定（状态优先 / 窗口边界 / 归档与占位排除 / 子代理在跑 / 当前会话计入 / 点击不计入 / 历史种子）；运行记录的序列化、修剪、每分钟节流；设置归一化与输入草稿。
-- `test/apply.test.mjs` —— `apply()` 在两个设置槽位注册同一页面；包裹原生组件并投影出虚拟分组；守卫（`useWorkspaceAccess`、`sessionOrder`、`pin`、`sync`、`insertBefore`）；图钉与加粗的选择器；三次改名后的设置键迁移。
-
-### 关键约束
-
-- `props.useStore / useSessions / useSessionStatus / useWorkspaces` 在注册时固定；缺任何一项就原样渲染原生组件（hook 顺序不能变）。
-- 投影快照必须按原生快照缓存（`state !== previousState`），否则 `useSyncExternalStore` 每次都会看到新值。
-- 时间窗要自己走秒表（30 秒 tick）：「窗口滑出」不产生任何快照变化。
-- 只在 `groupBy === 'workspace'` 注入虚拟分组，树视图不注入。
-- 不 import 任何 Harness Client 包（开关控件用 `appearance: none` 自绘）。
-- `dsh.client.immediately: true`：让工厂在模块引导阶段就注册，缩小「侧栏先渲染、包裹层后装」的时间窗。
+- `test/apply.test.mjs` —— `apply()` 在两个设置槽位注册同一页面；包裹原生组件并投影出虚拟分组；守卫与设置键迁移。
 
 ## 兼容性
 
-针对 DSH `0.2.2-rc.5` 开发。依赖两个未文档化的内部契约：`StoredEntry.component` 可替换，以及 `WorkspaceBrowser` 从 `useWorkspaces` 的 `items` 派生分组。上游改动时插件会「不生效」而不是崩溃。
+针对 DSH `0.2.2-rc.5` 开发。上游改动内部接口时，插件会「不生效」而不是崩溃：识别不到目标注册就原样放行原生组件。细节见 [docs/INTERNALS.md](docs/INTERNALS.md)。
 
 ## 命名与版本
 
-包名改过三次，行为与设置键的迁移记录见 [CHANGELOG.md](CHANGELOG.md)。
+行为与设置键的迁移记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 

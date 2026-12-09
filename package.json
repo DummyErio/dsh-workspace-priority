@@ -1,10 +1,9 @@
 {
   "name": "dsh-workspace-priority",
   "version": "0.4.0",
-  "description": "DeepSeek Harness sidebar plugin: order Workspace groups by their latest conversation and add a cross-Workspace Active sessions group of engaged and recently active Sessions.",
+  "description": "DeepSeek Harness sidebar plugin: order Workspace groups by their latest conversation and add a cross-Workspace Active sessions group of engaged and recently active Sessions. Unofficial plugin; not affiliated with DeepSeek.",
   "author": "DummyErio",
   "license": "MIT",
-  "private": true,
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -38,13 +37,15 @@
     "recency",
     "recent",
     "sidebar",
+    "unofficial",
     "working-set",
     "workspace"
   ],
   "scripts": {
     "test": "node --test test/",
     "check": "node --check client.js && node --check index.js",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "npm test"
   },
   "dsh": {
     "bundle": {
@@ -65,5 +66,8 @@
   "homepage": "https://github.com/DummyErio/dsh-workspace-priority#readme",
   "bugs": {
     "url": "https://github.com/DummyErio/dsh-workspace-priority/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

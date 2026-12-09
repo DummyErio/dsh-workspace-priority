@@ -1,32 +1,19 @@
 # Changelog
 
-按「包名 + 行为」记录。所有版本都保持 `localStorage` 键向后兼容，改名不丢配置。
+## 0.4.0
 
-## 0.4.0 — 包名 `dsh-workspace-priority`
+首个对外版本（git 发布；npm 待发布）。
 
-- 包名从 `dsh-workspace-highlight` 改为 `dsh-workspace-priority`；显示名保持「工作区排序」。
-- 「活动会话」成员判定改为「状态优先 + 两个时间信号取较晚者」：
-  - 运行观测（`localStorage["dsh.workspace-priority.ran.v1"]`，按最大窗口修剪，每分钟最多写一次）；
-  - 会话最后一条**用户提示**（宿主 `updatedAt = max(createdAt, lastPromptAt)`）。
-  点开、翻看、改标题都不计入活动。
-- 取消「当前打开的会话不计入」：当前会话与其他会话同等计入（代价是所属工作区分组的「当前」高亮会让位给活动会话分组）。
-- 设置键迁移链：`dsh.workspace-priority.*` → `dsh.workspace-highlight.*` → `dsh.workspace-autosort.*` → `dsh.workbench-sidebar.*`。
+- **工作区分组按最近活动排序**：按组内真实会话的最后一条用户提示排序，最新的分组浮到最上面；没有可读会话的工作区保持相对顺序沉到末尾。只改浏览器投影，不写宿主持久顺序。
+- **「活动会话」虚拟分组**：跨工作区列出正在跑、等你处理、完成未读，以及时间窗内跑过的会话。
+  - 成员判定取「观测到的运行时刻」与「最后一条用户提示」中较晚者，点开 / 翻看 / 改标题都不计入活动。
+  - 时间窗默认 60 分钟，可配 5–1440；每 30 秒重新评估。
+  - 分组由宿主原生组件渲染；分组头是图钉图标（折叠描边 / 展开实心）、标题加粗、没有「新建会话」与拖拽手柄。
+- **设置**：两个入口（设置页左列导航「工作区排序」、插件页标签「工作区排序」），三项配置（排序开关、分组开关、时间窗），改动即时生效。
+- 设置键迁移链：`dsh.workspace-priority.settings.v1` → `dsh.workspace-highlight.settings.v1` → `dsh.workspace-autosort.settings.v1` → `dsh.workbench-sidebar.settings.v1`，按序回落，改名不丢配置。
 
-## 0.3.0 — 包名 `dsh-workspace-highlight`
+## 早期版本（0.1.0 – 0.3.0）
 
-- 包名从 `dsh-workspace-autosort` 改为 `dsh-workspace-highlight`（该名字因与 highlight 词族里的侧栏插件过于接近而被替换，未发布）。
-- 「工作中」分组改名为「**活动会话**」，标题加粗（600）。
-- 分组图钉图标：折叠描边、展开实心（同一 path 的两种填充）。
-- 去掉「活动会话」分组头的「新建会话」按钮与拖拽手柄：对虚拟 id 的 `useWorkspaceAccess` 一律返回 `false`。
-- 设置页改为原生同款胶囊开关；标题 `<h2>`；修正最后一行缺下边框；数字输入改为 blur / Enter 提交，不再逐键夹取。
-- 新增「插件页标签」入口，与「设置」左列导航指向同一页面。
+内部迭代阶段，包名调整过数次，均未对外发布。行为与上面 0.4.0 描述一致，差异集中在成员判定口径（是否计入当前会话、是否用最后提示做历史种子）与虚拟分组的外观（图钉、加粗、去掉「+」）。
 
-## 0.2.0 — 包名 `dsh-workspace-autosort`
-
-- 包名从 `dsh-workbench-sidebar` 改为 `dsh-workspace-autosort`。
-- 修掉一轮 UI/UX 评审发现的问题：合成分组的创建时间改为组内最早活动（此前悬停卡片显示 1970）；`setSessionOrder` / `pinSessionOrder` / `syncSessionOrders` 过滤虚拟 id；自动展开不再与 `retainAccountKeys` 打架。
-
-## 0.1.0 — 包名 `dsh-workbench-sidebar`
-
-- 首版：工作区分组按最近活动排序；跨工作区的虚拟分组（当时叫「工作中」）。
-- 只做浏览器侧投影：`sidebar.workspaces` 注册组件包一层，重排 `items` + 插入一个合成 Workspace，不动宿主状态。
+旧的本地安装升级到 0.4.0 时，设置与窗口配置自动沿用。
