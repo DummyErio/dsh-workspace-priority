@@ -945,8 +945,6 @@ window.__ModuleLoader__.load({
 							/* A virtual Workspace cannot own a Session: no "+", no drag handle. */
 							useWorkspaceAccess: (workspaceId, action) =>
 								workspaceId === WORKING_ID ? false : props.useWorkspaceAccess(workspaceId, action),
-							renameWorkspace: (workspaceId, title) =>
-								workspaceId === WORKING_ID ? Promise.resolve() : props.renameWorkspace(workspaceId, title),
 							deleteWorkspace: (workspaceId) =>
 								workspaceId === WORKING_ID ? Promise.resolve() : props.deleteWorkspace(workspaceId),
 							insertWorkspaceBefore: (workspaceId, beforeWorkspaceId) => {
@@ -964,7 +962,6 @@ window.__ModuleLoader__.load({
 							prefs.sortWorkspaces,
 							realItems,
 							props.useWorkspaceAccess,
-							props.renameWorkspace,
 							props.deleteWorkspace,
 							props.insertWorkspaceBefore,
 							props.startSession

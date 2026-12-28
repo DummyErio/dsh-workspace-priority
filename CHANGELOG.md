@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- 适配 DSH `0.4.0-rc.1`：`WorkspaceBrowser` 的注入接口移除了 `renameWorkspace`（工作区重命名改为需要 `path` 的「编辑工作区…」菜单），虚拟分组本就没有目录和菜单，因此移除对已删除注入项的守卫与引用。
+- `engines.dsh` 改为 `^0.4.0-rc.1`。
+- 核对 0.4：`sidebar.workspaces` 槽位、`WorkspaceBrowser` 识别、`useWorkspaces` / `useSessions` / `useSessionStatus` / `useStore` 注入、`useWorkspaceAccess` 访问 Hook 与侧栏行 DOM 结构仍兼容；保留 `deleteWorkspace`、`insertWorkspaceBefore`、`startSession` 的合成 id 守卫。
+- 测试改用不含 `renameWorkspace` 的 0.4 注入集合，并覆盖虚拟分组的「编辑工作区」访问检查。
+
 ## 0.4.0
 
 首个对外版本（git 发布；npm 待发布）。

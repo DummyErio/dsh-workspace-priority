@@ -1,6 +1,6 @@
 {
   "name": "dsh-workspace-priority",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "DeepSeek Harness sidebar plugin: order Workspace groups by their latest conversation and add a cross-Workspace Active sessions group of engaged and recently active Sessions. Unofficial plugin; not affiliated with DeepSeek.",
   "author": "DummyErio",
   "license": "MIT",
@@ -26,7 +26,7 @@
   ],
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.2-0 <0.3.0"
+    "dsh": "^0.4.0-rc.1"
   },
   "keywords": [
     "active-sessions",

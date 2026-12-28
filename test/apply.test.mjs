@@ -207,7 +207,6 @@ test('the wrapper prepends the working set and keeps the native order otherwise'
       syncSessionOrders: () => {},
     },
     useWorkspaceAccess: () => true,
-    renameWorkspace: () => Promise.resolve(),
     deleteWorkspace: () => Promise.resolve(),
     insertWorkspaceBefore: () => Promise.resolve(),
     startSession: () => {},
@@ -248,8 +247,6 @@ test('the wrapper keeps store writes of the virtual group out of the persisted a
       syncSessionOrders: (orders) => calls.push(['sync', orders]),
     },
     useWorkspaceAccess: () => true,
-    useWorkspaceAccess: () => true,
-    renameWorkspace: () => Promise.resolve(),
     deleteWorkspace: () => Promise.resolve(),
     insertWorkspaceBefore: () => Promise.resolve(),
     startSession: () => {},
@@ -265,7 +262,6 @@ test('the wrapper keeps store writes of the virtual group out of the persisted a
     ['sync', { 'ws-a': ['s1'] }],
   ])
   /* Actions aimed at the virtual group never reach the Host. */
-  assert.equal(await passed.renameWorkspace(loaded.__test.WORKING_ID, 'x'), undefined)
   assert.equal(await passed.deleteWorkspace(loaded.__test.WORKING_ID), undefined)
   assert.equal(await passed.insertWorkspaceBefore(loaded.__test.WORKING_ID), undefined)
 })
@@ -292,7 +288,6 @@ test('the virtual group asks for no Workspace access, so it renders no new-sessi
       requested.push([workspaceId, action])
       return true
     },
-    renameWorkspace: () => Promise.resolve(),
     deleteWorkspace: () => Promise.resolve(),
     insertWorkspaceBefore: () => Promise.resolve(),
     startSession: () => {},
@@ -302,9 +297,41 @@ test('the virtual group asks for no Workspace access, so it renders no new-sessi
   /* The shipped row gates "+" on session/create and the drag handle on insertBefore. */
   assert.equal(passed.useWorkspaceAccess(loaded.__test.WORKING_ID, 'session/create'), false)
   assert.equal(passed.useWorkspaceAccess(loaded.__test.WORKING_ID, 'workspace/insertBefore'), false)
+  assert.equal(passed.useWorkspaceAccess(loaded.__test.WORKING_ID, 'workspace/rename'), false)
   /* Real Workspaces keep their own answer, untouched. */
   assert.equal(passed.useWorkspaceAccess('ws-a', 'session/create'), true)
   assert.deepEqual(plain(requested), [['ws-a', 'session/create']])
+})
+
+test('the 0.4 wrapper does not require the removed renameWorkspace injection point', () => {
+  const entry = { component: WorkspaceBrowser }
+  const ctx = fakeContext(entry)
+  loaded.apply(ctx)
+
+  const props = {
+    useStore: (selector) => selector({ groupBy: 'workspace', groupExpansion: {} }),
+    useSessions: (selector) => selector({ ids: [], byId: {}, phase: 'ready', projectionsBySession: {} }),
+    useSessionStatus: (selector) => selector(new Map()),
+    useWorkspaces: (selector) => selector({ items: [], archivedSessionIds: [] }),
+    actions: {
+      setGroupExpanded: () => {},
+      retainAccountKeys: () => {},
+      setSessionOrder: () => {},
+      pinSessionOrder: () => {},
+      syncSessionOrders: () => {},
+    },
+    useWorkspaceAccess: () => true,
+    deleteWorkspace: () => Promise.resolve(),
+    insertWorkspaceBefore: () => Promise.resolve(),
+    startSession: () => {},
+  }
+
+  /* DSH 0.4 removed WorkspaceBrowserInjected.renameWorkspace. The wrapper must
+     render with the current prop set and leave the virtual group's edit action
+     hidden through the access hook instead. */
+  assert.doesNotThrow(() => entry.component(props))
+  assert.equal(rendered.props.renameWorkspace, undefined)
+  assert.equal(rendered.props.useWorkspaceAccess(loaded.__test.WORKING_ID, 'workspace/rename'), false)
 })
 
 test('the stylesheet swaps the folder glyph for a pin with collapsed and expanded variants', () => {

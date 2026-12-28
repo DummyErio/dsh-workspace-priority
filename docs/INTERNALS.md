@@ -52,7 +52,7 @@ const useWorkspaces = useMemo(() => {
 
 合成实体只有 `workspaceId / title / sessionIds / createdAt / updatedAt` 五个字段有意义：
 
-- `path` 留 `undefined`——原生行只有在知道目录时才提供工作区右键菜单，虚拟分组本来就没有目录；
+- `path` 留 `undefined`——原生行只有在知道目录时才提供工作区右键菜单，虚拟分组本来就没有目录；DSH 0.4 的「编辑工作区…」同样要求 `path`，所以也不会出现在虚拟分组上；
 - `createdAt` 填组内最早一次活动，悬停卡片会拿它显示"创建于…"。
 
 ## 守卫
@@ -61,13 +61,15 @@ const useWorkspaces = useMemo(() => {
 
 | 宿主动作 | 处理 |
 |---|---|
-| `renameWorkspace` / `deleteWorkspace` | 合成 id 直接 resolve |
+| `deleteWorkspace` | 合成 id 直接 resolve |
 | `insertWorkspaceBefore` | 合成 id 不写；排序开启时整体不写（避免产生看不见的持久重排）；排序关闭时把落点映射成真实工作区的第一个 |
 | `startSession` | 合成 id 回落到默认工作区 |
-| `useWorkspaceAccess` | 合成 id 一律 `false`：原生行据此不渲染「+」与拖拽手柄 |
+| `useWorkspaceAccess` | 合成 id 一律 `false`：原生行据此不渲染「+」、拖拽手柄与「编辑工作区…」的 `workspace/rename` 操作 |
 | `setSessionOrder` / `pinSessionOrder` / `syncSessionOrders` | 过滤合成 id，避免写进持久排序、避免把全局「排序方式」切成手动 |
 
 唯一的例外是展开状态：`retainAccountKeys` **必须**保留合成 id，否则自动展开会陷入「写入 → 被裁剪 → 再写入」的循环。代价是视图持久化里多一个 `groupExpansion.__dsh_working_set__` 布尔值。
+
+DSH 0.4 删除了 `WorkspaceBrowserInjected.renameWorkspace`，工作区重命名改由「编辑工作区…」对话框完成；因此插件不再注入或保存这个已不存在的 prop。虚拟分组没有 `path`，原生 `WorkspaceBrowser` 不会为它渲染工作区菜单，`useWorkspaceAccess` 对合成 id 的 `false` 则作为第二道门禁。
 
 ```js
 useWorkspaceAccess: (workspaceId, action) =>
